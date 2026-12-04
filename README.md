@@ -2,393 +2,412 @@
 
 ## Project Overview
 
-This project simulates an enterprise IT service management (ITSM) environment for Northstar Medical Group (NMG), a fictional healthcare organization.
+This project simulates an enterprise IT Service Desk environment for Northstar Medical Group (NMG), a fictional healthcare organization.
 
-Using a ServiceNow Personal Developer Instance (PDI) alongside an existing Windows Active Directory environment hosted in Oracle VirtualBox, this lab establishes the infrastructure necessary to simulate real-world Tier 1 IT help desk operations.
+Using a ServiceNow Personal Developer Instance (PDI) alongside an existing Active Directory virtual lab, I configured an organizational structure, employee accounts, role-based access control (RBAC), an IT Help Desk assignment group, and a Configuration Management Database (CMDB) inventory.
 
-The project focuses on organizational configuration, user administration, role-based access control (RBAC), configuration management, incident management, and technical troubleshooting.
-
----
-
-## Project Objectives
-
-* Configure an enterprise organizational structure within ServiceNow.
-* Provision employee and IT technician accounts.
-* Implement group-based role assignment and least-privilege access.
-* Configure a dedicated IT Help Desk assignment group.
-* Verify technician access to Service Operations Workspace.
-* Register Windows infrastructure within the Configuration Management Database (CMDB).
-* Establish an environment for hands-on incident management and troubleshooting.
+The objective is to develop practical experience with enterprise IT support, incident management, technical troubleshooting, access management, and IT Service Management (ITSM).
 
 ---
 
 ## Technologies Used
 
-| Technology | Purpose |
+* ServiceNow Personal Developer Instance (PDI)
+* Service Operations Workspace (SOW)
+* IT Service Management (ITSM)
+* Configuration Management Database (CMDB)
+* Active Directory Domain Services (AD DS)
+* Windows Server 2019
+* Windows 11 Pro
+* Oracle VirtualBox
+* Role-Based Access Control (RBAC)
+* Group Policy (GPO)
+* DNS
+
+---
+
+## Lab Environment
+
+| Component | Configuration |
 |---|---|
-| ServiceNow PDI | IT service management platform |
-| Service Operations Workspace | Technician workspace and incident management |
-| ServiceNow CMDB | Configuration item management |
-| Active Directory Domain Services | Identity and access management |
-| Windows Server 2019 | Domain controller |
-| Windows 11 Pro | Enterprise client workstation |
-| Oracle VirtualBox | Virtual infrastructure |
-| Group Policy | Centralized workstation management |
-| DNS | Domain name resolution |
-| GitHub | Technical documentation |
+| Organization | Northstar Medical Group |
+| Active Directory Domain | NMG.com |
+| Domain Controller | NMG-DC01 |
+| Workstation | NMG-WS01 |
+| Domain Controller IP | 192.168.50.10 |
+| Virtualization Platform | Oracle VirtualBox |
+| Internal Network | NMG-Lan |
+| Ticketing Platform | ServiceNow |
+| Assignment Group | NMG- IT Help Desk |
+| Technician Role | ITIL |
+
+ServiceNow and the Active Directory environment operate independently. Configuration items and employee records are manually maintained in ServiceNow to simulate an enterprise IT support environment.
 
 ---
 
-## Lab Architecture
+# Phase 1 — ServiceNow Infrastructure Configuration
 
-The lab consists of a cloud-hosted ServiceNow instance and a local virtualized Windows domain environment.
+## 1. Company Record
 
-```text
-             ServiceNow PDI
-                    |
-          Service Operations Workspace
-                    |
-             NMG IT Help Desk
-                    |
-        Incident Management / CMDB
-                    |
-         Manual Operational Integration
-                    |
-        Oracle VirtualBox Environment
-                    |
-         Internal Network: NMG-Lan
-                    |
-          +---------+---------+
-          |                   |
-      NMG-DC01            NMG-WS01
-   Windows Server 2019   Windows 11 Pro
-   AD DS / DNS / GPO     Domain Workstation
-          |                   |
-          +---------+---------+
-                    |
-                 NMG.com
-```
+Created Northstar Medical Group as the primary organizational record within ServiceNow.
 
-ServiceNow and the Windows environment are operationally connected through manually registered configuration items and simulated incident workflows. Automated discovery, directory synchronization, and MID Server integration are outside the current project scope.
+This record provides a centralized company reference for organizational resources and configuration items.
 
-### Infrastructure Specifications
-
-| Configuration | NMG-DC01 | NMG-WS01 |
-|---|---|---|
-| Device Type | Domain Controller | Workstation |
-| Operating System | Windows Server 2019 | Windows 11 Pro |
-| Architecture | 64-bit | 64-bit |
-| RAM | 4 GB | 4 GB |
-| Virtual Processors | 2 | 2 |
-| Virtual Disk | 40 GB | 64 GB |
-| Domain | NMG.com | NMG.com |
-| Hypervisor | Oracle VirtualBox | Oracle VirtualBox |
-| Network | NMG-Lan / NAT | NMG-Lan / NAT |
+![Company Record](Screenshots/Infrastructure/01_Company_Record.png)
 
 ---
 
-# Phase 1 - ServiceNow Infrastructure Configuration
+## 2. Organizational Departments
 
-## 1. Company Configuration
+Created four organizational departments to represent the existing Active Directory environment:
 
-Created Northstar Medical Group as a company record within ServiceNow to establish the organizational identity of the simulated enterprise.
+* Human Resources
+* Finance
+* Information Technology
+* Operations
 
-This company record provides an organizational reference for infrastructure configuration items and other ServiceNow records.
+This structure supports employee organization and departmental identification during incident management.
 
-![Company Record](Screenshots/Infrastructure/01_Company_Record.webp)
-
----
-
-## 2. Organizational Department Structure
-
-Created four departments to represent the existing organizational structure within the Active Directory environment.
-
-| Department | Function |
-|---|---|
-| NMG - HR | Human Resources |
-| NMG - Finance | Financial Operations |
-| NMG - IT | Information Technology |
-| NMG - Operations | Business Operations |
-
-This structure supports employee organization and provides departmental context for future incident management scenarios.
-
-![Organizational Departments](Screenshots/Infrastructure/02_Organizational_Departments.webp)
+![Organizational Departments](Screenshots/Infrastructure/02_Organizational_Departments.png)
 
 ---
 
-## 3. Employee User Provisioning
+## 3. Employee User Records
 
 Created employee user records within ServiceNow to represent personnel across Northstar Medical Group.
 
-These accounts provide caller identities for simulated help desk incidents and allow incidents to be associated with individual employees.
+These records allow employees to be identified as callers when incidents are submitted.
 
-![Employee User Records](Screenshots/Infrastructure/03_Employee_User_Records.webp)
-
-### Department Assignment
-
-Associated employee accounts with their respective organizational departments to maintain a structured user directory.
-
-![Employee Department Assignment](Screenshots/Infrastructure/04_Employee_Department_Assignment.webp)
+![Employee User Records](Screenshots/Infrastructure/03_Employee_User_Records.png)
 
 ---
 
-## 4. IT Help Desk Assignment Group
+## 4. Employee Department Assignment
+
+Associated employee accounts with their respective organizational departments.
+
+Department assignments provide additional organizational context when identifying affected users and assessing incidents.
+
+![Employee Department Assignment](Screenshots/Infrastructure/04_Employee_Department_Assignment.png)
+
+---
+
+## 5. IT Help Desk Assignment Group
 
 Created a dedicated assignment group named NMG- IT Help Desk.
 
-The group represents the Tier 1 technical support team responsible for:
+The group is responsible for:
 
+* Tier 1 technical support
 * Incident management
-* End-user technical support
 * Windows workstation troubleshooting
-* Account and access-related issues
+* Account and access troubleshooting
 * Network connectivity troubleshooting
 * Incident escalation
 
-![IT Help Desk Group](Screenshots/Infrastructure/05_IT_Help_Desk_Group.webp)
+![IT Help Desk Group](Screenshots/Infrastructure/05_IT_Help_Desk_Group.png)
 
 ---
 
-## 5. Role-Based Access Control (RBAC)
+## 6. ITIL Role Configuration
 
-Assigned the ServiceNow `itil` role to the IT Help Desk group rather than relying on individual role assignments.
+Assigned the ITIL role to the IT Help Desk group.
 
-This approach demonstrates group-based access management and simplifies technician provisioning.
+Rather than assigning permissions individually, group-based role assignment was used to support centralized access management and role-based access control.
 
-The `itil` role provides access to core IT service management functionality, subject to the instance's configured access controls.
-
-![ITIL Group Role](Screenshots/Infrastructure/06_IT_Help_Desk_ITIL_Role.webp)
+![ITIL Group Role](Screenshots/Infrastructure/06_IT_Help_Desk_ITIL_Role.png)
 
 ---
 
-## 6. IT Help Desk Technician Account
+## 7. IT Help Desk Technician Account
 
-Created a dedicated technician account separate from the default System Administrator account.
+Created a dedicated technician account separate from the ServiceNow System Administrator account.
 
-| Attribute | Configuration |
+| Field | Configuration |
 |---|---|
 | User ID | amendoza |
 | Job Title | IT Help Desk Technician |
 | Department | NMG - IT |
-| Assignment Group | NMG- IT Help Desk |
-| Primary ITSM Role | itil |
+| Account Status | Active |
+| Primary Role | ITIL |
 
-Separating administrative and technician responsibilities supports the principle of least privilege.
+Separating administrative and technician accounts supports the principle of least privilege.
 
-![Technician Account](Screenshots/Infrastructure/07_Technician_Account.webp)
+![Technician Account](Screenshots/Infrastructure/07_Technician_Account.png)
 
-### Group Membership
+---
+
+## 8. Help Desk Group Membership
 
 Added the technician account to the NMG- IT Help Desk assignment group.
 
-![Help Desk Group Membership](Screenshots/Infrastructure/08_Help_Desk_Group_Membership.webp)
+This allows the technician to inherit group-based permissions and receive incidents assigned to the Help Desk.
 
-### Inherited Role Verification
-
-Verified that the technician account successfully inherited the active `itil` role through group membership.
-
-This confirms that group-based role assignment is functioning as intended.
-
-![Technician Inherited Roles](Screenshots/Infrastructure/09_Technician_Inherited_Roles.webp)
+![Help Desk Group Membership](Screenshots/Infrastructure/08_Help_Desk_Group_Membership.png)
 
 ---
 
-## 7. Service Operations Workspace Verification
+## 9. Inherited Role Verification
 
-Authenticated using the dedicated technician account and verified access to Service Operations Workspace.
+Verified that the technician account successfully inherited the ITIL role through group membership.
 
-The workspace provides a centralized interface for managing incidents, assigned work, and service desk operations.
+The role was confirmed as active with inheritance enabled.
 
-![Technician Workspace](Screenshots/Infrastructure/09A_Technician_Workspace.webp)
+This demonstrates successful implementation of group-based access control.
 
-### Incident Management Access
-
-Verified that the technician account could access the incident management list.
-
-This confirms that the account can access the incident interface using its assigned ITSM permissions.
-
-![Technician Incident Access](Screenshots/Infrastructure/09B_Technician_Incident_Access.webp)
+![Technician Inherited Roles](Screenshots/Infrastructure/09_Technician_Inherited_Roles.png)
 
 ---
 
-## 8. Configuration Management Database (CMDB)
+## 9A. Service Operations Workspace
 
-Registered the existing Windows infrastructure as configuration items within the ServiceNow CMDB.
+Accessed the Service Operations Workspace using the technician account.
 
-Configuration items allow technicians to associate incidents with affected infrastructure components and reference relevant system information during troubleshooting.
+The workspace provides a centralized interface for managing:
 
-### Domain Controller - NMG-DC01
+* Assigned incidents
+* Team workloads
+* Incident SLAs
+* Requests
+* Tasks
+* Operational activities
 
-| Attribute | Configuration |
+![Technician Workspace](Screenshots/Infrastructure/09A_Technician_Workspace.png)
+
+---
+
+## 9B. Technician Incident Access Verification
+
+Verified that the technician account could access the incident management interface.
+
+This confirmed that the technician's inherited permissions provided access to incident records without requiring the System Administrator account.
+
+![Technician Incident Access](Screenshots/Infrastructure/09B_Technician_Incident_Access.png)
+
+---
+
+# Phase 2 — Configuration Management Database (CMDB)
+
+## 10. Domain Controller Configuration Item
+
+Manually registered the existing Windows Server virtual machine as a configuration item (CI) within the ServiceNow CMDB.
+
+### Server Specifications
+
+| Component | Configuration |
 |---|---|
-| CI Name | NMG-DC01 |
+| Hostname | NMG-DC01 |
 | CI Class | Windows Server |
-| Company | Northstar Medical Group |
-| Operating System | Windows Server 2019 |
+| Operating System | Windows Server 2019 (64-bit) |
 | Domain | NMG.com |
-| Internal IP Address | 192.168.50.10 |
+| IP Address | 192.168.50.10 |
 | RAM | 4096 MB |
+| Virtual Processors | 2 |
+| Virtual Disk | 40 GB |
+| Network Adapter 1 | NAT |
+| Network Adapter 2 | Internal Network (NMG-Lan) |
 
-Primary infrastructure responsibilities:
+### Server Responsibilities
 
 * Active Directory Domain Services
 * Domain authentication
 * DNS services
 * Group Policy management
-* Departmental file shares
+* Security group management
+* Shared folder access management
 
-![Domain Controller CI](Screenshots/Infrastructure/10_Domain_Controller_CI.webp)
+![Domain Controller CI](Screenshots/Infrastructure/10_Domain_Controller_CI.png)
 
-### Workstation - NMG-WS01
+---
 
-| Attribute | Configuration |
+## 11. Workstation Configuration Item
+
+Registered the domain-joined Windows 11 virtual machine as a computer configuration item within ServiceNow.
+
+### Workstation Specifications
+
+| Component | Configuration |
 |---|---|
-| CI Name | NMG-WS01 |
+| Hostname | NMG-WS01 |
 | CI Class | Computer |
-| Company | Northstar Medical Group |
 | Operating System | Windows 11 Pro (64-bit) |
 | Domain | NMG.com |
 | RAM | 4096 MB |
+| Virtual Processors | 2 |
+| Virtual Disk | 64 GB |
+| TPM | 2.0 |
+| Secure Boot | Enabled |
+| Network Adapter 1 | NAT |
+| Network Adapter 2 | Internal Network (NMG-Lan) |
 
-The workstation represents an enterprise endpoint used to simulate employee authentication, resource access, network connectivity, and Windows troubleshooting scenarios.
+The workstation serves as the primary endpoint for simulated employee incidents and hands-on technical troubleshooting.
 
-![Workstation CI](Screenshots/Infrastructure/11_Workstation_CI.webp)
-
-### CMDB Inventory Verification
-
-Verified that both infrastructure configuration items are present within the ServiceNow computer inventory.
-
-This establishes the configuration management foundation required to associate future incidents with affected devices.
-
-![CMDB Inventory](Screenshots/Infrastructure/12_CMDB_Inventory.webp)
+![Workstation CI](Screenshots/Infrastructure/11_Workstation_CI.png)
 
 ---
 
-# Phase 2 - Incident Management & Troubleshooting
+## 12. CMDB Inventory Verification
 
-Status: Planned
+Verified that both infrastructure configuration items were successfully registered within ServiceNow.
 
-The next phase of this project will focus on simulating enterprise help desk incidents using ServiceNow and the existing Windows infrastructure.
+The CMDB inventory contains:
+
+* NMG-DC01 — Windows Server Domain Controller
+* NMG-WS01 — Windows 11 Workstation
+
+These configuration items can be referenced during incident management to identify affected infrastructure.
+
+![CMDB Inventory](Screenshots/Infrastructure/12_CMDB_Inventory.png)
+
+---
+
+# Lab Architecture
+
+```text
+Northstar Medical Group
+|
++-- ServiceNow PDI (Cloud)
+|   |
+|   +-- Company Record
+|   +-- Organizational Departments
+|   +-- Employee User Records
+|   +-- IT Help Desk Assignment Group
+|   |   |
+|   |   +-- ITIL Role
+|   |   +-- Help Desk Technician
+|   |
+|   +-- Service Operations Workspace
+|   |
+|   +-- CMDB
+|       |
+|       +-- NMG-DC01
+|       +-- NMG-WS01
+|
++-- Oracle VirtualBox
+    |
+    +-- NMG-Lan
+        |
+        +-- NMG-DC01
+        |   Windows Server 2019
+        |   192.168.50.10
+        |   AD DS / DNS / GPO / SMB
+        |
+        +-- NMG-WS01
+            Windows 11 Pro
+            Domain: NMG.com
+```
+
+ServiceNow provides the ITSM and incident documentation environment, while VirtualBox provides the infrastructure used to perform technical troubleshooting.
+
+No automated synchronization or discovery integration is currently configured between the two environments.
+
+---
+
+# Phase 3 — Incident Management & Troubleshooting
+
+The next phase of this project focuses on simulated enterprise help desk incidents using ServiceNow and the existing Windows infrastructure.
 
 ## Planned Troubleshooting Scenarios
 
-| Scenario | Technical Area | Status |
+| Scenario | Technical Focus | Status |
 |---|---|---|
-| Active Directory account lockout | Identity Management | Planned |
-| Password reset and authentication failure | Identity Management | Planned |
-| DNS resolution failure | Networking | Planned |
-| Network connectivity failure | Networking | Planned |
-| Shared drive access denied | File Permissions | Planned |
-| Printer unavailable or offline | Peripheral Support | Planned |
-| Group Policy application failure | Windows Administration | Planned |
-| Slow workstation performance | Endpoint Support | Planned |
+| Account Lockout | Active Directory / Authentication | Planned |
+| Password Reset | Active Directory / Identity Management | Planned |
+| DNS Resolution Failure | DNS / Networking | Planned |
+| Shared Drive Access Denied | NTFS / SMB / RBAC | Planned |
+| Printer Not Responding | Print Spooler / Drivers | Planned |
+| Group Policy Failure | GPO / Windows Administration | Planned |
+| Network Connectivity Failure | TCP/IP / DHCP | Planned |
+| Slow Workstation | Windows Performance | Planned |
+| Application Failure | Windows Troubleshooting | Planned |
 
 ## Incident Management Workflow
 
-Each simulated incident will follow a structured troubleshooting process:
+1. Receive and document the reported issue.
+2. Identify the affected employee and configuration item.
+3. Categorize the incident.
+4. Determine impact, urgency, and priority.
+5. Assign the incident to the IT Help Desk.
+6. Gather information and perform diagnostics.
+7. Identify the root cause when possible.
+8. Implement an appropriate resolution.
+9. Verify functionality with the affected user.
+10. Document work notes and resolution details.
+11. Resolve the incident.
 
-1. Incident identification and logging.
-2. Caller and affected configuration item identification.
-3. Impact and urgency assessment.
-4. Assignment to the IT Help Desk.
-5. Initial investigation and diagnostic questioning.
-6. Technical troubleshooting.
-7. Root cause identification.
-8. Resolution and functionality verification.
-9. Documentation of work notes and resolution details.
-10. Incident resolution and closure.
-
----
-
-# Phase 3 - Knowledge Management
-
-Status: Planned
-
-Knowledge base articles will be developed from completed troubleshooting scenarios to document repeatable technical solutions and support consistent incident resolution.
-
-Planned documentation includes:
-
-* Active Directory account lockout resolution
-* DNS and network connectivity troubleshooting
-* Shared drive permission troubleshooting
-* Windows printer troubleshooting
-* Workstation performance diagnostics
+Each completed scenario will include technical documentation and supporting screenshots.
 
 ---
 
-## Skills Demonstrated
+# Skills Demonstrated
 
-### IT Service Management
-
-* ServiceNow administration
-* Organizational configuration
-* User provisioning
+* ServiceNow administration fundamentals
+* IT Service Management (ITSM)
+* Organizational structure configuration
+* User account provisioning
+* Role-Based Access Control (RBAC)
+* Group-based permission inheritance
+* Least privilege implementation
 * Assignment group configuration
 * Service Operations Workspace navigation
-* Incident management interface navigation
-* Configuration management
-
-### Identity and Access Management
-
-* Role-based access control
-* Group-based role inheritance
-* Technician account provisioning
-* Administrative and technician account separation
-* Least-privilege access principles
-
-### Windows Infrastructure
-
-* Active Directory Domain Services
-* Windows Server administration
-* Windows endpoint management
-* DNS infrastructure
-* Group Policy
-* Virtualized enterprise networking
-
-### Technical Documentation
-
-* Infrastructure documentation
-* Configuration verification
-* Screenshot-based evidence collection
-* GitHub repository management
+* Configuration Management Database (CMDB)
+* Configuration item registration
+* Infrastructure inventory management
+* Technical documentation
 
 ---
 
-## Related Projects
+# Related Projects
 
-This project extends my existing Active Directory and Windows infrastructure labs by introducing an enterprise IT service management platform.
+This project builds upon my previous Active Directory and Windows infrastructure labs, which cover:
 
-Additional infrastructure and access management projects are available on my GitHub profile.
+* Employee onboarding
+* Active Directory administration
+* Organizational units and security groups
+* Domain-joined workstation deployment
+* Group Policy configuration
+* NTFS and shared folder permissions
+* Network drive mapping
+* Windows and network troubleshooting
 
-[View My GitHub Portfolio](https://github.com/amendoza454)
+Additional projects are available on my [GitHub profile](https://github.com/amendoza454).
 
 ---
 
-## Project Status
+# Project Status
 
-- [x] ServiceNow Personal Developer Instance configuration
-- [x] Company and department configuration
+- [x] ServiceNow PDI deployment
+- [x] Company configuration
+- [x] Organizational department creation
 - [x] Employee user provisioning
 - [x] IT Help Desk assignment group
-- [x] Group-based ITIL role assignment
-- [x] Technician account configuration
-- [x] Inherited role verification
-- [x] Service Operations Workspace verification
-- [x] Incident management access verification
+- [x] ITIL role configuration
+- [x] Technician account creation
+- [x] Group membership configuration
+- [x] Inherited permission verification
+- [x] Service Operations Workspace access
+- [x] Technician incident access verification
 - [x] Domain controller CI registration
 - [x] Workstation CI registration
 - [x] CMDB inventory verification
 - [ ] Incident creation and assignment
-- [ ] Incident prioritization and SLA management
-- [ ] Hands-on troubleshooting scenarios
-- [ ] Knowledge base article development
+- [ ] Impact, urgency, and priority management
+- [ ] SLA monitoring
+- [ ] Hands-on incident troubleshooting
+- [ ] Incident resolution documentation
+- [ ] Knowledge base article creation
 - [ ] Video walkthrough
 
 ---
 
 ## Disclaimer
 
-Northstar Medical Group is a fictional organization created for educational purposes. All employee records, infrastructure configurations, and incident scenarios are part of a simulated lab environment.
+Northstar Medical Group is a fictional organization created for educational purposes. All employee records, infrastructure configurations, and incident scenarios are part of a simulated IT lab environment.
 
-No production systems, patient information, or real organizational data are used.
+---
 
+## Author
+
+Adrian Mendoza
+
+[GitHub Portfolio](https://github.com/amendoza454)
